@@ -256,6 +256,10 @@ chr systemctl enable tegra-dvfs >/dev/null 2>&1
 install -m 755 $REPO/rootfs/nano-update $R/usr/local/sbin/
 install -m 644 $REPO/rootfs/nano-update.service $REPO/rootfs/nano-update.timer $R/etc/systemd/system/
 chr systemctl enable nano-update.timer >/dev/null 2>&1
+# header I2S: release pins 12/35/38/40 from GPIO mode at boot (the pinmux is in the device tree)
+install -m 755 $REPO/rootfs/hdr40-i2s $R/usr/local/sbin/
+install -m 644 $REPO/rootfs/hdr40-i2s.service $R/etc/systemd/system/
+chr systemctl enable hdr40-i2s >/dev/null 2>&1
 printf '%s\n%s\n' "$TAG" "$SLUG" > $R/etc/jetson-nano-version
 # 4 GB swap (PyTorch training), server mode (no GUI installed)
 [ -f $R/swapfile ] || { fallocate -l 4G $R/swapfile; chmod 600 $R/swapfile; mkswap $R/swapfile >/dev/null; }

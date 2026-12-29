@@ -1,0 +1,10 @@
+[Unit]
+Description=Release the 40-pin header I2S pins from GPIO mode
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/hdr40-i2s
+
+[Install]
+WantedBy=multi-user.target

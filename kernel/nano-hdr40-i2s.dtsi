@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * I2S4 on the 40-pin header of the Jetson Nano: pins 12 SCLK, 35 FS, 38 DIN, 40 DOUT (DAP4).
+ * The bootloader leaves these pins on function rsvd1 (NVIDIA's board default); this makes i2s4b
+ * I2S4's default pin state. Values from NVIDIA's L4T header overlays (e.g. adafruit-uda1334a).
+ * The bootloader also leaves the pins in GPIO mode; rootfs/hdr40-i2s clears that at boot.
+ * Appended to tegra210-p3450-0000.dts by kernel/build-kernel.sh.
+ */
+#include <dt-bindings/pinctrl/pinctrl-tegra.h>
+
+&pinmux {
+	hdr40_i2s4: hdr40-i2s4 {
+		dap4 {
+			nvidia,pins = "dap4_fs_pj4", "dap4_din_pj5", "dap4_dout_pj6", "dap4_sclk_pj7";
+			nvidia,function = "i2s4b";
+			nvidia,pull = <TEGRA_PIN_PULL_DOWN>;
+			nvidia,tristate = <TEGRA_PIN_DISABLE>;
+			nvidia,enable-input = <TEGRA_PIN_ENABLE>;
+		};
+	};
+};
+
+&tegra_i2s4 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&hdr40_i2s4>;
+};

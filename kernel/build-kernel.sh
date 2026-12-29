@@ -25,6 +25,9 @@ scripts/config -e TEGRA210_EMC
 # Kamera: IMX219 an CAM0 (tools/nano-imx219.dtsi, Werte aus L4T-DTB) an den p3450-DTS haengen
 cp /tools/nano-imx219.dtsi arch/arm64/boot/dts/nvidia/
 grep -q nano-imx219 arch/arm64/boot/dts/nvidia/tegra210-p3450-0000.dts || echo '#include "nano-imx219.dtsi"' >> arch/arm64/boot/dts/nvidia/tegra210-p3450-0000.dts
+# I2S4 on the 40-pin header (pins 12/35/38/40): pinmux i2s4b (tools/nano-hdr40-i2s.dtsi)
+cp /tools/nano-hdr40-i2s.dtsi arch/arm64/boot/dts/nvidia/
+grep -q nano-hdr40-i2s arch/arm64/boot/dts/nvidia/tegra210-p3450-0000.dts || echo '#include "nano-hdr40-i2s.dtsi"' >> arch/arm64/boot/dts/nvidia/tegra210-p3450-0000.dts
 scripts/config -m TEGRA_HOST1X -m DRM_TEGRA -e DRM_TEGRA_STAGING -e STAGING -e STAGING_MEDIA -m VIDEO_TEGRA -m VIDEO_IMX219
 make -s olddefconfig
 grep -E "^CONFIG_(VIDEO_TEGRA|VIDEO_IMX219|DRM_TEGRA|IWLWIFI|IWLMVM|PCI_TEGRA|MMC_SDHCI_TEGRA|EXT4_FS|R8169|SERIAL_8250_TEGRA|TEGRA_HOST1X|TEGRA_IOMMU_SMMU|TEGRA210_EMC)=" .config

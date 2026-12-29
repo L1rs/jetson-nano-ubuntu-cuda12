@@ -37,3 +37,4 @@ usbutils
 tmux
 avahi-daemon
 libnss-mdns
+gpiod
