@@ -63,9 +63,14 @@ def pack(e):
     return b
 
 
+def usable(e):
+    """Trained, or needs no training (some bootloaders leave the 204 MHz entry at trained = 0, needs-training = 0)."""
+    return e['nvidia,trained'] == [1] or e['nvidia,needs-training'] == [0]
+
+
 def build(dts, ram_code):
     es = sorted(entries(dts, ram_code), key=lambda e: e['clock-frequency'])  # driver needs ascending rates (L4T 32.7 lists them descending)
-    assert es and all(e['nvidia,trained'] == [1] for e in es), 'Tabelle fehlt oder nicht trainiert'
+    assert es and all(usable(e) for e in es), 'Tabelle fehlt oder nicht trainiert'
     return b''.join(pack(e) for e in es) + bytes(SIZE)  # Null-Eintrag beendet die Tabelle
 
 
@@ -79,4 +84,6 @@ if __name__ == '__main__':
         fake['clock-frequency'] = [1600000]
         b = pack(fake)
         assert struct.unpack_from('<I', b, 64)[0] == 1600000
+        t = lambda tr, nt: {'nvidia,trained': [tr], 'nvidia,needs-training': [nt]}
+        assert usable(t(1, 0x2f0)) and usable(t(0, 0)) and usable(t(1, 0)) and not usable(t(0, 0x2f0))
         print('ok')
