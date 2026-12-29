@@ -108,6 +108,7 @@ The installer runs about 20 minutes, writes its log to `/var/log/jetson-nano-ins
 | [docs/tensorrt.md](docs/tensorrt.md) | TensorRT 8 from the L4T libraries: `nano-trt`, Python `nanotrt`, JetBot detector |
 | [docs/camera.md](docs/camera.md) | IMX219 and the `nanocam` module |
 | [docs/robots.md](docs/robots.md) | JetBot and JetRacer |
+| [docs/audio.md](docs/audio.md) | I2S on the 40-pin header |
 | [docs/benchmarks.md](docs/benchmarks.md) | All measurements |
 | [docs/image.md](docs/image.md) | Ready-made SD card image: first boot, how the image is made |
 | [docs/updates.md](docs/updates.md) | Update check and `sudo nano-update install`; how to make a release |

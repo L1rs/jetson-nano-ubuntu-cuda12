@@ -10,7 +10,8 @@
 #   5. robot software in ~/jetbot and ~/jetracer (Python code is replaced; notebooks: only new ones are added)
 #   6. kernel and its modules, if the release has a newer version or build (the previous one stays bootable as boot entry "u2604-prev")
 #   7. version in /etc/jetson-nano-version (written last: an interrupted update simply runs again)
-# Not touched: your notebooks, settings, other Python packages, the device tree (board specific), L4T.
+# Not touched: your notebooks, settings, other Python packages, the device tree (board specific; only the header
+# I2S pinmux node is added if missing, backup .bak-hdr40), L4T.
 [ -n "${BASH_VERSION:-}" ] || exec bash "$0" "$@"   # older nano-update versions start it with sh
 set -Eeuo pipefail
 HERE=$(dirname "$(readlink -f "$0")"); TAG=v$(cat "$HERE/VERSION")
@@ -66,12 +67,14 @@ runuser -u $U -- $V/bin/pip install -q -r /dev/stdin < "$HERE/rootfs/venv-requir
 runuser -u $U -- $V/bin/python -c "import torch, torchvision, numpy, cv2, onnx, jupyterlab; print('Python environment ok: torch', torch.__version__)"
 
 S=4; echo "== 4. Tools, TensorRT bridge, services, system fixes"
-install -m 755 "$HERE/rootfs/nano-power" "$HERE/rootfs/nano-update" "$HERE/rootfs/tegra-dvfs.py" /usr/local/sbin/
-install -m 644 "$HERE/rootfs/nano-update.service" "$HERE/rootfs/nano-update.timer" /etc/systemd/system/
+install -m 755 "$HERE/rootfs/nano-power" "$HERE/rootfs/nano-update" "$HERE/rootfs/tegra-dvfs.py" "$HERE/rootfs/hdr40-i2s" /usr/local/sbin/
+install -m 644 "$HERE/rootfs/nano-update.service" "$HERE/rootfs/nano-update.timer" "$HERE/rootfs/hdr40-i2s.service" /etc/systemd/system/
 if [ -d /opt/nanotrt ]; then sh "$HERE/tensorrt/build.sh" >/dev/null; fi
 # fixes from build-rootfs.sh that older installations do not have yet (each one is idempotent)
 touch /etc/NetworkManager/conf.d/10-globally-managed-devices.conf   # 0.2.0: ethernet managed without netplan
 systemctl enable avahi-daemon >/dev/null 2>&1 || true                # 0.2.0: ssh jetson@jetson.local
+DTB=$B/tegra210-p3450-0000.dtb; [ -f $DTB.bak-hdr40 ] || cp -a $DTB $DTB.bak-hdr40   # header I2S pinmux
+[ -z "$(sh "$HERE/kernel/hdr40-i2s-dtb.sh" $DTB)" ] || REBOOT=1
 
 S=5; echo "== 5. Robot software in $H (Python code is replaced, notebooks: only new ones are added)"
 cp "$HERE"/jetbot/*.py "$HERE"/jetbot/*.sh $H/jetbot/; cp "$HERE"/jetbot/jetbot/*.py $H/jetbot/jetbot/
@@ -93,7 +96,8 @@ fi
 
 S=7; echo "== 7. Services and version"
 systemctl daemon-reload; systemctl enable --now nano-update.timer >/dev/null 2>&1
+systemctl enable --now hdr40-i2s >/dev/null 2>&1
 systemctl restart tegra-dvfs
 for s in jetbot-oled jetbot-teleop; do if systemctl is-enabled -q $s 2>/dev/null; then systemctl restart $s; fi; done
 printf '%s\n%s\n' "$TAG" "$SLUG" > /etc/jetson-nano-version; sync
-echo "Updated to $TAG.${REBOOT:+ Reboot to start kernel $KVER:  sudo reboot}"
+echo "Updated to $TAG.${REBOOT:+ Reboot to apply:  sudo reboot}"

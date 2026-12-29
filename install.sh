@@ -160,7 +160,7 @@ step "Kernel $KVER and modules -> /boot/mainline, /lib/modules/$KVER"
 tar xzf $W/$KERNEL_TGZ -C /
 depmod $KVER
 
-step "Device tree: GPU on, RAM timing table of this board, I2C on header pins 3/5"
+step "Device tree: GPU on, RAM timing table of this board, I2C on header pins 3/5, I2S on pins 12/35/38/40"
 dtc -q -I fs -O dts /proc/device-tree > $W/l4t-live.dts 2>/dev/null
 ok=; for rc in 0x00 0x01 0x02 0x03; do   # the bootloader trains only the table matching this board's RAM code
   python3 $REPO/kernel/emc-table.py $W/l4t-live.dts $rc $W/emc.bin >/dev/null 2>&1 && ok=$rc && break
@@ -171,6 +171,7 @@ fdtput -t s $DTB /gpu@57000000 compatible nvidia,tegra210-gm20b
 fdtput -d $DTB /gpu@57000000 iommus 2>/dev/null || true
 fdtput -t bx $DTB /external-memory-controller@7001b000 nvidia,emc-table $(od -An -v -tx1 $W/emc.bin)
 fdtput -t s $DTB /i2c@7000c400 status okay
+sh $REPO/kernel/hdr40-i2s-dtb.sh $DTB >/dev/null
 
 step "Ubuntu 26.04 system in $R (downloads about 1 GB, 20-40 min; see rootfs/build-rootfs.sh)"
 bash $REPO/rootfs/build-rootfs.sh
@@ -256,6 +257,10 @@ chr systemctl enable tegra-dvfs >/dev/null 2>&1
 install -m 755 $REPO/rootfs/nano-update $R/usr/local/sbin/
 install -m 644 $REPO/rootfs/nano-update.service $REPO/rootfs/nano-update.timer $R/etc/systemd/system/
 chr systemctl enable nano-update.timer >/dev/null 2>&1
+# header I2S: release pins 12/35/38/40 from GPIO mode at boot (the pinmux is in the device tree)
+install -m 755 $REPO/rootfs/hdr40-i2s $R/usr/local/sbin/
+install -m 644 $REPO/rootfs/hdr40-i2s.service $R/etc/systemd/system/
+chr systemctl enable hdr40-i2s >/dev/null 2>&1
 printf '%s\n%s\n' "$TAG" "$SLUG" > $R/etc/jetson-nano-version
 # 4 GB swap (PyTorch training), server mode (no GUI installed)
 [ -f $R/swapfile ] || { fallocate -l 4G $R/swapfile; chmod 600 $R/swapfile; mkswap $R/swapfile >/dev/null; }

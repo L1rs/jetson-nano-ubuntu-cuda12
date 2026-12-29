@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- I2S on the 40-pin header (pins 12/35/38/40) works: the bootloader leaves the DAP4 pins on function RSVD1 and in GPIO mode, so I2S4 ran without reaching the header. The installer (and `update.sh` for installed systems, backup `.bak-hdr40`) adds the `i2s4b` pinmux to the device tree; `hdr40-i2s.service` takes the pins out of GPIO mode at boot. New packages: `gpiod`, `device-tree-compiler`. See [docs/audio.md](docs/audio.md).
+
 ## v0.2.1 (2026-11-10)
 
 - Kernel panic with two GPU processes fixed: two processes with a GPU context while the camera captures corrupted kernel memory (NULL pointer in the scheduler, reproduced on the serial console; two GPU processes without the camera, or one with the camera, were stable). The patched `nvgpu` now allows one GPU process at a time; a second one gets `EBUSY` (`dmesg`: `nvgpu: GPU in use by PID ...`). Tested: the scenario that crashed now runs, the first process keeps working, the GPU is free again when it ends; same for TensorRT.
