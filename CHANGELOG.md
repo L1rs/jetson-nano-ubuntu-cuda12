@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- I2S on the 40-pin header (pins 12/35/38/40) works: the bootloader leaves the DAP4 pins on function RSVD1 and in GPIO mode, so I2S4 ran without reaching the header. The installer (and `update.sh` for installed systems, backup `.bak-hdr40`) adds the `i2s4b` pinmux to the device tree; `hdr40-i2s.service` takes the pins out of GPIO mode at boot. New packages: `gpiod`, `device-tree-compiler`. See [docs/audio.md](docs/audio.md).
+- I2S on the 40-pin header (pins 12/35/38/40) works: the bootloader leaves the DAP4 pins on function RSVD1 and in GPIO mode, so I2S4 ran without reaching the header. `kernel/nano-hdr40-i2s.dtsi` (appended like `nano-imx219.dtsi`) sets the `i2s4b` pinmux; `hdr40-i2s.service` takes the pins out of GPIO mode at boot. New package: `gpiod`. See [docs/audio.md](docs/audio.md).
 
 ## v0.2.1 (2026-11-10)
 

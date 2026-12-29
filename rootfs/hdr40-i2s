@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# The bootloader also leaves the header I2S pins PJ4..PJ7 (35, 38, 40, 12) in GPIO mode, which overrides the
-# pinmux. Requesting and releasing the lines makes the Tegra GPIO driver clear that bit (tegra_gpio_free).
+# The bootloader leaves the header I2S pins PJ4..PJ7 (35, 38, 40, 12) in GPIO mode, which overrides the pinmux
+# (kernel/nano-hdr40-i2s.dtsi). Workaround until the kernel does this when a pin gets a non-GPIO function. Requesting and releasing the lines makes the Tegra GPIO driver clear that bit (tegra_gpio_free).
 # Run at boot by hdr40-i2s.service. gpiod 2.x selects the chip by device name, so find it by its label.
 set -e
 chip=$(gpiodetect | awk '/\[tegra-gpio\]/ {print $1}')

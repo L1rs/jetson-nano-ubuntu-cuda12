@@ -38,4 +38,3 @@ tmux
 avahi-daemon
 libnss-mdns
 gpiod
-device-tree-compiler

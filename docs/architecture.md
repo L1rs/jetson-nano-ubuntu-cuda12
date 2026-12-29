@@ -28,8 +28,9 @@ Mainline Linux 6.18.62 (longterm; `V=${V:-6.18.62}` in `kernel/build-kernel.sh`;
 - `VIDEO_TEGRA=m`, `VIDEO_IMX219=m` (camera), `STAGING_MEDIA`
 - `IKCONFIG`/`IKCONFIG_PROC`
 - the device tree include `kernel/nano-imx219.dtsi` is appended to `tegra210-p3450-0000.dts`: IMX219 on I2C bus 2 address 0x10, reset GPIO, the camera I2C mux fixed to CAM0, CSI A with 2 lanes, 24 MHz fixed clock
+- the device tree include `kernel/nano-hdr40-i2s.dtsi` is appended the same way: pinmux `i2s4b` for header pins 12/35/38/40 as I2S4's default state, see [audio.md](audio.md)
 
-The installer additionally patches the compiled DTB (GPU compatible, no `iommus`, EMC table, I2C1, I2S4 pinmux), see [install.md](install.md).
+The installer additionally patches the compiled DTB (GPU compatible, no `iommus`, EMC table, I2C1), see [install.md](install.md).
 
 ## Out-of-tree modules
 
